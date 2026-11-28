@@ -2,7 +2,7 @@ name: Build Kairo Client
 
 on:
   push:
-    branches: [main, "dev/**", "compat/**"]
+    branches: [main, "V4", "dev/**", "compat/**"]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -27,10 +27,12 @@ jobs:
           gradle-version: "8.12"
 
       - name: Compilar e testar
-        run: gradle --no-daemon clean build --stacktrace 2>&1 | tee build.log
+        run: |
+          set -o pipefail
+          gradle --no-daemon clean build --stacktrace 2>&1 | tee build.log
         shell: bash
 
-      - name: Gerar Kairo-Fabric.jar e Kairo-Battly.mrpack
+      - name: Gerar Fabric.jar, Battly.mrpack e Installer.jar
         run: python3 scripts/package.py
 
       - name: Validar pacotes (metadados, mixins, mrpack)
@@ -40,8 +42,8 @@ jobs:
         with:
           name: Kairo-Battly-${{ github.run_number }}
           path: |
-            dist/Kairo-Battly.mrpack
-            dist/Kairo-Fabric.jar
+            dist/*.mrpack
+            dist/*.jar
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
@@ -62,6 +64,6 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            dist/Kairo-Battly.mrpack
-            dist/Kairo-Fabric.jar
+            dist/*.mrpack
+            dist/*.jar
             dist/SHA256SUMS.txt
